@@ -1,0 +1,168 @@
+{
+  "topic_id": "http_caching",
+  "title": "HTTP Caching",
+  "description": "How browsers and CDNs reuse HTTP responses, control freshness and revalidation, and avoid serving stale or private data.",
+  "default_language": "en",
+  "max_turns": 8,
+  "max_probes_per_node": 2,
+  "stt_keyterms": [
+    "HTTP caching",
+    "Cache-Control",
+    "max-age",
+    "no-cache",
+    "no-store",
+    "ETag",
+    "If-None-Match",
+    "304 Not Modified",
+    "CDN",
+    "revalidation",
+    "cache invalidation",
+    "Vary header",
+    "stale response",
+    "private cache",
+    "shared cache"
+  ],
+  "application_scenario": "You run an e-commerce site with a public product catalog (rarely changes), a user-specific shopping cart API, and versioned JS bundles (app.a83f1.js). How would you cache each one?",
+  "references": [
+    {
+      "ref_id": "hc_ref_01",
+      "title": "Purpose of HTTP Caching",
+      "text": "HTTP caching stores copies of responses in browser (private) caches or shared caches (proxies/CDNs) so subsequent requests can be served faster with lower bandwidth and reduced origin server load.",
+      "source": "Curated Reference — HTTP Semantics (RFC 9111)"
+    },
+    {
+      "ref_id": "hc_ref_02",
+      "title": "Freshness with Cache-Control max-age",
+      "text": "The Cache-Control: max-age=<seconds> directive specifies how long a response is considered fresh without contacting the origin server. While fresh, the cache can serve the stored response directly.",
+      "source": "Curated Reference — HTTP Semantics (RFC 9111)"
+    },
+    {
+      "ref_id": "hc_ref_03",
+      "title": "no-cache vs. no-store",
+      "text": "Cache-Control: no-store forbids storing the response in any cache (appropriate for sensitive data). Cache-Control: no-cache still allows storing the response, but requires the cache to revalidate with the origin server before reusing it.",
+      "source": "Curated Reference — HTTP Semantics (RFC 9111)"
+    },
+    {
+      "ref_id": "hc_ref_04",
+      "title": "Conditional Revalidation (ETag / 304)",
+      "text": "Validators like ETag (or Last-Modified) let a cache check whether a stale copy is still valid using conditional headers such as If-None-Match. If unchanged, the server replies 304 Not Modified with an empty body, saving bandwidth.",
+      "source": "Curated Reference — HTTP Semantics (RFC 9111)"
+    },
+    {
+      "ref_id": "hc_ref_05",
+      "title": "Shared vs. Private Caching & Risks",
+      "text": "Shared caches (CDNs/proxies) serve multiple users. Marking user-specific responses as public or omitting private/no-store can leak one user's data to another. Vary informs caches which request headers (e.g., Accept-Encoding) differentiate cached variants.",
+      "source": "Curated Reference — HTTP Security & Proxies"
+    },
+    {
+      "ref_id": "hc_ref_06",
+      "title": "Cache Invalidation & Cache Busting",
+      "text": "Serving cached data after the origin updates produces stale content. Content-hashed filenames (cache busting, e.g., app.a83f1.js) allow very long max-age values safely because any change produces a new URL.",
+      "source": "Curated Reference — Web Performance Practices"
+    }
+  ],
+  "concepts": [
+    {
+      "node_id": "caching_purpose",
+      "label": "Core Purpose of HTTP Caching",
+      "short_description": "Reusing stored responses to reduce latency, bandwidth, and origin load.",
+      "prerequisites": [],
+      "expected_points": [
+        "Reuses stored HTTP responses instead of refetching from the origin",
+        "Improves latency and lowers server load and bandwidth usage"
+      ],
+      "common_misconceptions": [
+        "HTTP caching only exists on the user's browser and never on intermediaries like CDNs"
+      ],
+      "ref_ids": ["hc_ref_01"],
+      "priority": 5,
+      "preferred_strategies": ["clarification"],
+      "probe_focus_hint": "Ask what HTTP caching actually avoids and where cached responses can live."
+    },
+    {
+      "node_id": "freshness_max_age",
+      "label": "Freshness & Expiration",
+      "short_description": "How caches decide whether a stored response can be served immediately.",
+      "prerequisites": ["caching_purpose"],
+      "expected_points": [
+        "Cache-Control: max-age defines how long a response stays fresh",
+        "Fresh responses are served without contacting the origin server"
+      ],
+      "common_misconceptions": [
+        "The cache checks with the origin server on every single request even when fresh"
+      ],
+      "ref_ids": ["hc_ref_02"],
+      "priority": 4,
+      "preferred_strategies": ["causal_reasoning", "clarification"],
+      "probe_focus_hint": "Ask how a browser or CDN knows how long it is allowed to keep using a saved response."
+    },
+    {
+      "node_id": "no_cache_vs_no_store",
+      "label": "no-cache vs. no-store",
+      "short_description": "Crucial difference between forbidding storage and requiring revalidation.",
+      "prerequisites": ["freshness_max_age"],
+      "expected_points": [
+        "no-store forbids saving the response at all",
+        "no-cache allows saving the response but forces revalidation before reuse"
+      ],
+      "common_misconceptions": [
+        "Cache-Control: no-cache means the browser is never allowed to store the response"
+      ],
+      "ref_ids": ["hc_ref_03"],
+      "priority": 5,
+      "preferred_strategies": ["clarification", "counterexample"],
+      "probe_focus_hint": "Ask if there is a difference between telling a browser not to store something versus asking it to check back first."
+    },
+    {
+      "node_id": "revalidation_etag",
+      "label": "Conditional Revalidation (ETag / 304)",
+      "short_description": "Verifying whether a stale cached copy has changed without re-downloading the body.",
+      "prerequisites": ["freshness_max_age"],
+      "expected_points": [
+        "Cache sends a validator (e.g., ETag via If-None-Match) when checking a stale entry",
+        "Server returns 304 Not Modified with no body if unchanged"
+      ],
+      "common_misconceptions": [
+        "When a cache entry expires, the server must always send the entire response body again"
+      ],
+      "ref_ids": ["hc_ref_04"],
+      "priority": 4,
+      "preferred_strategies": ["causal_reasoning", "practical_application"],
+      "probe_focus_hint": "Ask what happens when a cached file expires on the browser, even though the file on the server has not changed."
+    },
+    {
+      "node_id": "shared_vs_private",
+      "label": "Shared vs. Private Caches & Safety",
+      "short_description": "Preventing personal data leaks across CDNs and shared proxies.",
+      "prerequisites": ["caching_purpose"],
+      "expected_points": [
+        "CDNs/proxies are shared across users; browsers are private",
+        "User-specific or sensitive responses must use private or no-store to prevent leaking data to other users"
+      ],
+      "common_misconceptions": [
+        "Caching an authenticated API response on a CDN is safe as long as max-age is short"
+      ],
+      "ref_ids": ["hc_ref_05"],
+      "priority": 4,
+      "preferred_strategies": ["counterexample", "practical_application"],
+      "probe_focus_hint": "Ask what could go wrong if you cached a user-specific response on a shared cache or CDN."
+    },
+    {
+      "node_id": "invalidation_busting",
+      "label": "Stale Data & Cache Busting",
+      "short_description": "Handling updates safely via short TTLs, invalidation, or content-hashed filenames.",
+      "prerequisites": ["freshness_max_age"],
+      "expected_points": [
+        "Aggressive caching risks serving stale content after origin updates",
+        "Versioned or content-hashed URLs let assets use very long TTLs safely"
+      ],
+      "common_misconceptions": [
+        "Once a file has a long max-age, updating it on the server automatically refreshes every user's cache"
+      ],
+      "ref_ids": ["hc_ref_06"],
+      "priority": 3,
+      "preferred_strategies": ["practical_application", "knowledge_transfer"],
+      "probe_focus_hint": "Ask how teams safely update a file when users' browsers were told to cache it for a very long time."
+    }
+  ]
+}

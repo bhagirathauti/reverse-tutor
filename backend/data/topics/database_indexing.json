@@ -1,0 +1,197 @@
+{
+  "topic_id": "database_indexing",
+  "title": "Database Indexing",
+  "description": "How relational database indexes speed up reads, how B-tree structures work, and the storage, write, and selectivity trade-offs involved.",
+  "default_language": "en",
+  "max_turns": 8,
+  "max_probes_per_node": 2,
+  "stt_keyterms": [
+    "database index",
+    "B-tree",
+    "full table scan",
+    "write amplification",
+    "selectivity",
+    "cardinality",
+    "composite index",
+    "leftmost prefix",
+    "covering index",
+    "hash index",
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "WHERE clause",
+    "query planner"
+  ],
+  "application_scenario": "An orders table has 10 million rows with columns (order_id, customer_id, status, created_at). Status only has 3 values (pending, paid, cancelled), and your team runs frequent queries filtering by customer_id and sorting by created_at.",
+  "references": [
+    {
+      "ref_id": "db_ref_01",
+      "title": "Purpose of Indexes vs. Full Table Scan",
+      "text": "A database index is an auxiliary data structure that maps column values (keys) to row locations (pointers or primary keys). Without a suitable index, the database often performs a full table scan, reading every row in the table to find matches.",
+      "source": "Curated Reference — Relational Indexing Fundamentals"
+    },
+    {
+      "ref_id": "db_ref_02",
+      "title": "Storage Overhead of Indexes",
+      "text": "Each index occupies additional disk space and competes for space in the database's memory buffer pool/cache. Adding indexes on many columns increases storage footprint and can lower buffer-pool hit rates for table pages.",
+      "source": "Curated Reference — Relational Indexing Fundamentals"
+    },
+    {
+      "ref_id": "db_ref_03",
+      "title": "Write Overhead (INSERT / UPDATE / DELETE)",
+      "text": "Every INSERT, UPDATE (when modifying an indexed column), and DELETE must update not only the base table but also every affected index structure. This adds extra I/O, potential B-tree page splits or rebalancing, and lock/maintenance overhead, slowing write-heavy workloads.",
+      "source": "Curated Reference — Relational Indexing Fundamentals"
+    },
+    {
+      "ref_id": "db_ref_04",
+      "title": "B-Tree Lookup & Range Queries",
+      "text": "Most relational databases default to B-tree (or B+tree) indexes. A balanced B-tree keeps keys sorted, allowing equality lookups and range queries (e.g., <, >, BETWEEN, ORDER BY) in O(log n) tree traversal time rather than O(n) scanning.",
+      "source": "Curated Reference — Data Structures for Storage"
+    },
+    {
+      "ref_id": "db_ref_05",
+      "title": "Selectivity & Low-Cardinality Columns",
+      "text": "Selectivity measures how many distinct values a column has relative to total rows. High-cardinality columns (like email or order_id) benefit strongly from indexing. On low-cardinality columns (like a boolean or 3-value status), an index may still return a large fraction of the table, causing random I/O; query planners often choose a sequential scan instead.",
+      "source": "Curated Reference — Query Optimization"
+    },
+    {
+      "ref_id": "db_ref_06",
+      "title": "Composite Indexes & Leftmost Prefix Rule",
+      "text": "A composite index on (a, b) sorts entries first by a, then by b. Under the leftmost prefix rule, it efficiently accelerates queries filtering on (a) or (a, b), but generally cannot directly accelerate a lookup filtering only on (b).",
+      "source": "Curated Reference — Query Optimization"
+    },
+    {
+      "ref_id": "db_ref_07",
+      "title": "Index Types & Cross-Database Transfer",
+      "text": "Different engines and workloads use different index types: B-trees support range and equality queries; hash indexes excel at equality lookups but cannot efficiently serve range scans. Document and NoSQL databases (such as MongoDB) use the same core indexing trade-offs (faster reads vs. storage and write overhead), while columnar/analytical stores often rely on zone maps or inverted/bitmap indexes.",
+      "source": "Curated Reference — Cross-Engine Indexing"
+    }
+  ],
+  "concepts": [
+    {
+      "node_id": "core_purpose",
+      "label": "Core Purpose of an Index",
+      "short_description": "Auxiliary lookup structure that avoids scanning every row for targeted reads.",
+      "prerequisites": [],
+      "expected_points": [
+        "Maps indexed column keys to row locations/pointers",
+        "Avoids full table scans for selective queries"
+      ],
+      "common_misconceptions": [
+        "An index physically duplicates the entire table on every query",
+        "Indexes magically speed up queries that must return all rows"
+      ],
+      "ref_ids": ["db_ref_01"],
+      "priority": 5,
+      "preferred_strategies": ["clarification"],
+      "probe_focus_hint": "Ask clearly what an index actually stores or how it helps avoid reading the whole table."
+    },
+    {
+      "node_id": "btree_mechanism",
+      "label": "Sorted Structure & Lookup Speed",
+      "short_description": "How B-trees keep keys sorted to enable logarithmic and range lookups.",
+      "prerequisites": ["core_purpose"],
+      "expected_points": [
+        "Keys are stored in a balanced sorted tree (B-tree / B+tree)",
+        "Lookup narrows the search space in O(log n) steps",
+        "Supports range queries and sorting (ORDER BY) efficiently"
+      ],
+      "common_misconceptions": [
+        "Indexes give O(1) lookup for range queries",
+        "Indexes only help exact equality (=) matches"
+      ],
+      "ref_ids": ["db_ref_04"],
+      "priority": 4,
+      "preferred_strategies": ["causal_reasoning", "clarification"],
+      "probe_focus_hint": "Ask why an index finds matching records faster than scanning, without naming B-tree or O(log n)."
+    },
+    {
+      "node_id": "storage_overhead",
+      "label": "Storage & Memory Overhead",
+      "short_description": "Indexes consume extra disk space and memory buffer pool capacity.",
+      "prerequisites": ["core_purpose"],
+      "expected_points": [
+        "Each index takes additional disk space",
+        "Indexes compete for RAM in the buffer pool/cache"
+      ],
+      "common_misconceptions": [
+        "Indexes are free because they only store tiny pointers"
+      ],
+      "ref_ids": ["db_ref_02"],
+      "priority": 4,
+      "preferred_strategies": ["counterexample", "clarification"],
+      "probe_focus_hint": "Ask why we don't simply put an index on every column in a table."
+    },
+    {
+      "node_id": "write_tradeoff",
+      "label": "Write-Performance Trade-Off",
+      "short_description": "Inserts, updates, and deletes must maintain every affected index.",
+      "prerequisites": ["core_purpose"],
+      "expected_points": [
+        "INSERT, UPDATE (on indexed columns), and DELETE must also update each index",
+        "Causes extra I/O and tree maintenance/rebalancing, slowing write-heavy workloads"
+      ],
+      "common_misconceptions": [
+        "Indexes only affect disk usage and never slow down writes",
+        "Updates never touch indexes"
+      ],
+      "ref_ids": ["db_ref_03"],
+      "priority": 5,
+      "preferred_strategies": ["counterexample", "causal_reasoning"],
+      "probe_focus_hint": "Ask what happens to indexes when new records are inserted, updated, or deleted, apart from storage."
+    },
+    {
+      "node_id": "selectivity_cardinality",
+      "label": "Selectivity & Cardinality",
+      "short_description": "When an index fails to beat a sequential scan on low-cardinality data.",
+      "prerequisites": ["core_purpose", "btree_mechanism"],
+      "expected_points": [
+        "High-cardinality/selective columns benefit most",
+        "Low-cardinality columns returning many rows may make the query planner skip the index and do a table scan"
+      ],
+      "common_misconceptions": [
+        "Adding an index always guarantees the database will use it and be faster",
+        "Low-cardinality columns like booleans are the best candidates for standard B-tree indexes"
+      ],
+      "ref_ids": ["db_ref_05"],
+      "priority": 3,
+      "preferred_strategies": ["counterexample", "practical_application"],
+      "probe_focus_hint": "Ask whether an index still helps on a column with only a few distinct values, such as order status."
+    },
+    {
+      "node_id": "composite_ordering",
+      "label": "Composite Indexes & Column Order",
+      "short_description": "Multi-column index ordering and the leftmost prefix rule.",
+      "prerequisites": ["btree_mechanism", "selectivity_cardinality"],
+      "expected_points": [
+        "Column order matters in a composite index (a, b)",
+        "Queries filtering by the leading column (a) or (a, b) use it well; filtering only by (b) generally does not"
+      ],
+      "common_misconceptions": [
+        "A composite index on (a, b) speeds up queries on (b) alone just as well as (a) alone"
+      ],
+      "ref_ids": ["db_ref_06"],
+      "priority": 3,
+      "preferred_strategies": ["practical_application", "counterexample"],
+      "probe_focus_hint": "Ask which column(s) and in what order should be indexed for a concrete multi-column query."
+    },
+    {
+      "node_id": "cross_engine_transfer",
+      "label": "Index Types & Cross-Database Transfer",
+      "short_description": "How indexing trade-offs carry over to hash indexes, NoSQL, and analytical engines.",
+      "prerequisites": ["write_tradeoff", "btree_mechanism"],
+      "expected_points": [
+        "Same core trade-off (faster reads vs. storage and write cost) applies across relational and NoSQL databases",
+        "Different structures (e.g., hash indexes vs. B-trees) suit different query patterns such as equality vs. ranges"
+      ],
+      "common_misconceptions": [
+        "NoSQL databases do not have indexing write or storage trade-offs",
+        "Hash indexes are better than B-trees for range queries"
+      ],
+      "ref_ids": ["db_ref_07"],
+      "priority": 2,
+      "preferred_strategies": ["knowledge_transfer"],
+      "probe_focus_hint": "Ask whether the same indexing idea and trade-offs would apply in another kind of database or workload."
+    }
+  ]
+}

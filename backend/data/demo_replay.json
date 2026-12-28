@@ -1,0 +1,947 @@
+{
+  "session": {
+    "session_id": "b93082723844",
+    "topic_id": "database_indexing",
+    "language": "en",
+    "turn_count": 4,
+    "max_turns": 6,
+    "status": "ended",
+    "end_reason": "demo_replay",
+    "nodes": {
+      "core_purpose": {
+        "node_id": "core_purpose",
+        "label": "Core Purpose of an Index",
+        "status": "partial",
+        "probe_count": 2,
+        "covered_points": [
+          "Avoids full table scans for selective queries"
+        ],
+        "missing_points": [
+          "Maps indexed column keys to row locations/pointers"
+        ],
+        "evidence": [
+          {
+            "turn_number": 1,
+            "claim_id": "t1_c1",
+            "node_id": "core_purpose",
+            "verdict": "supported",
+            "user_quote": "An index helps a database retrieve records faster without scanning the entire table.",
+            "canonical_text": "An index helps a database retrieve records faster without scanning the entire table.",
+            "ref_ids": [
+              "db_ref_01"
+            ],
+            "rationale": "The reference states that a database index maps column values to row locations and that without it the database often performs a full table scan, implying the index avoids such scans.",
+            "contradicts_quote": null
+          }
+        ],
+        "last_updated_turn": 1
+      },
+      "btree_mechanism": {
+        "node_id": "btree_mechanism",
+        "label": "Sorted Structure & Lookup Speed",
+        "status": "unexplored",
+        "probe_count": 0,
+        "covered_points": [],
+        "missing_points": [
+          "Keys are stored in a balanced sorted tree (B-tree / B+tree)",
+          "Lookup narrows the search space in O(log n) steps",
+          "Supports range queries and sorting (ORDER BY) efficiently"
+        ],
+        "evidence": [],
+        "last_updated_turn": null
+      },
+      "storage_overhead": {
+        "node_id": "storage_overhead",
+        "label": "Storage & Memory Overhead",
+        "status": "partial",
+        "probe_count": 0,
+        "covered_points": [
+          "Each index takes additional disk space"
+        ],
+        "missing_points": [
+          "Indexes compete for RAM in the buffer pool/cache"
+        ],
+        "evidence": [
+          {
+            "turn_number": 2,
+            "claim_id": "t2_c1",
+            "node_id": "storage_overhead",
+            "verdict": "supported",
+            "user_quote": "Indexes take extra disk space",
+            "canonical_text": "Indexes take extra disk space",
+            "ref_ids": [
+              "db_ref_02"
+            ],
+            "rationale": "Reference db_ref_02 explicitly states that each index occupies additional disk space.",
+            "contradicts_quote": null
+          }
+        ],
+        "last_updated_turn": 2
+      },
+      "write_tradeoff": {
+        "node_id": "write_tradeoff",
+        "label": "Write-Performance Trade-Off",
+        "status": "contradicted",
+        "probe_count": 2,
+        "covered_points": [
+          "INSERT, UPDATE (on indexed columns), and DELETE must also update each index",
+          "Causes extra I/O and tree maintenance/rebalancing, slowing write-heavy workloads"
+        ],
+        "missing_points": [],
+        "evidence": [
+          {
+            "turn_number": 2,
+            "claim_id": "t2_c2",
+            "node_id": "write_tradeoff",
+            "verdict": "supported",
+            "user_quote": "every INSERT or UPDATE on an indexed column also updates the index",
+            "canonical_text": "Every INSERT or UPDATE on an indexed column also updates the index.",
+            "ref_ids": [
+              "db_ref_03"
+            ],
+            "rationale": "Reference db_ref_03 states that every INSERT, UPDATE (when modifying an indexed column), and DELETE must update every affected index structure.",
+            "contradicts_quote": null
+          },
+          {
+            "turn_number": 2,
+            "claim_id": "t2_c3",
+            "node_id": "write_tradeoff",
+            "verdict": "supported",
+            "user_quote": "which slows writes down",
+            "canonical_text": "Updating the index slows writes down.",
+            "ref_ids": [
+              "db_ref_03"
+            ],
+            "rationale": "Reference db_ref_03 states that updating every affected index adds extra I/O, potential B-tree page splits or rebalancing, and lock/maintenance overhead, slowing write-heavy workloads.",
+            "contradicts_quote": null
+          },
+          {
+            "turn_number": 3,
+            "claim_id": "t3_c1",
+            "node_id": "write_tradeoff",
+            "verdict": "contradicted",
+            "user_quote": "updates never touch indexes at all",
+            "canonical_text": "Updates to the database never touch indexes.",
+            "ref_ids": [],
+            "rationale": "The teacher previously claimed in t2_c2 that every INSERT or UPDATE on an indexed column updates the index, which directly conflicts with the new claim that updates never touch indexes.",
+            "contradicts_quote": "every INSERT or UPDATE on an indexed column also updates the index"
+          }
+        ],
+        "last_updated_turn": 3
+      },
+      "selectivity_cardinality": {
+        "node_id": "selectivity_cardinality",
+        "label": "Selectivity & Cardinality",
+        "status": "misconception",
+        "probe_count": 0,
+        "covered_points": [],
+        "missing_points": [
+          "High-cardinality/selective columns benefit most",
+          "Low-cardinality columns returning many rows may make the query planner skip the index and do a table scan"
+        ],
+        "evidence": [
+          {
+            "turn_number": 4,
+            "claim_id": "t4_c1",
+            "node_id": "selectivity_cardinality",
+            "verdict": "misconception",
+            "user_quote": "Boolean columns with only two values are the best candidates for standard B-tree indexes.",
+            "canonical_text": "Boolean columns with only two values are the best candidates for standard B-tree indexes.",
+            "ref_ids": [
+              "db_ref_05"
+            ],
+            "rationale": "db_ref_05 states that low-cardinality columns like booleans are not the best candidates; index planners often choose a sequential scan instead.",
+            "contradicts_quote": null
+          }
+        ],
+        "last_updated_turn": 4
+      },
+      "composite_ordering": {
+        "node_id": "composite_ordering",
+        "label": "Composite Indexes & Column Order",
+        "status": "unexplored",
+        "probe_count": 0,
+        "covered_points": [],
+        "missing_points": [
+          "Column order matters in a composite index (a, b)",
+          "Queries filtering by the leading column (a) or (a, b) use it well; filtering only by (b) generally does not"
+        ],
+        "evidence": [],
+        "last_updated_turn": null
+      },
+      "cross_engine_transfer": {
+        "node_id": "cross_engine_transfer",
+        "label": "Index Types & Cross-Database Transfer",
+        "status": "unexplored",
+        "probe_count": 0,
+        "covered_points": [],
+        "missing_points": [
+          "Same core trade-off (faster reads vs. storage and write cost) applies across relational and NoSQL databases",
+          "Different structures (e.g., hash indexes vs. B-trees) suit different query patterns such as equality vs. ranges"
+        ],
+        "evidence": [],
+        "last_updated_turn": null
+      }
+    },
+    "contradictions": [
+      {
+        "contradiction_id": "contra_1",
+        "node_id": "write_tradeoff",
+        "turn_a": 2,
+        "quote_a": "every INSERT or UPDATE on an indexed column also updates the index",
+        "turn_b": 3,
+        "quote_b": "updates never touch indexes at all",
+        "explanation": "The teacher previously claimed in t2_c2 that every INSERT or UPDATE on an indexed column updates the index, which directly conflicts with the new claim that updates never touch indexes.",
+        "resolved": false
+      }
+    ],
+    "turns": [
+      {
+        "turn_number": 1,
+        "role": "teacher",
+        "text": "An index helps a database retrieve records faster without scanning the entire table.",
+        "language": "en",
+        "strategy": null,
+        "target_node_id": null,
+        "extracted_claims": [
+          {
+            "claim_id": "t1_c1",
+            "canonical_text": "An index helps a database retrieve records faster without scanning the entire table.",
+            "original_quote": "An index helps a database retrieve records faster without scanning the entire table.",
+            "target_node_ids": [
+              "core_purpose"
+            ],
+            "language_detected": "en"
+          }
+        ],
+        "verdicts": [
+          {
+            "claim_id": "t1_c1",
+            "node_id": "core_purpose",
+            "verdict": "supported",
+            "ref_ids": [
+              "db_ref_01"
+            ],
+            "user_quote": "An index helps a database retrieve records faster without scanning the entire table.",
+            "canonical_text": "An index helps a database retrieve records faster without scanning the entire table.",
+            "rationale": "The reference states that a database index maps column values to row locations and that without it the database often performs a full table scan, implying the index avoids such scans.",
+            "covered_points": [
+              "Avoids full table scans for selective queries"
+            ],
+            "missing_points": [
+              "Maps indexed column keys to row locations/pointers"
+            ],
+            "contradicts_claim_id": null,
+            "contradicts_quote": null
+          }
+        ],
+        "latency_ms": {
+          "extract": 561,
+          "judge": 572
+        },
+        "created_at": "2026-12-28T16:02:35.639497+00:00"
+      },
+      {
+        "turn_number": 1,
+        "role": "beginner",
+        "text": "When you say an index helps avoid reading the whole table, what exactly does it store so the database can find records more quickly?",
+        "language": "en",
+        "strategy": "clarification",
+        "target_node_id": "core_purpose",
+        "extracted_claims": [],
+        "verdicts": [],
+        "latency_ms": {
+          "beginner": 187
+        },
+        "created_at": "2026-12-28T16:02:35.827522+00:00"
+      },
+      {
+        "turn_number": 2,
+        "role": "teacher",
+        "text": "Indexes take extra disk space, and every INSERT or UPDATE on an indexed column also updates the index, which slows writes down.",
+        "language": "en",
+        "strategy": null,
+        "target_node_id": null,
+        "extracted_claims": [
+          {
+            "claim_id": "t2_c1",
+            "canonical_text": "Indexes take extra disk space.",
+            "original_quote": "Indexes take extra disk space",
+            "target_node_ids": [
+              "storage_overhead"
+            ],
+            "language_detected": "en"
+          },
+          {
+            "claim_id": "t2_c2",
+            "canonical_text": "Every INSERT or UPDATE on an indexed column also updates the index.",
+            "original_quote": "every INSERT or UPDATE on an indexed column also updates the index",
+            "target_node_ids": [
+              "write_tradeoff"
+            ],
+            "language_detected": "en"
+          },
+          {
+            "claim_id": "t2_c3",
+            "canonical_text": "Updating the index slows writes down.",
+            "original_quote": "which slows writes down",
+            "target_node_ids": [
+              "write_tradeoff"
+            ],
+            "language_detected": "en"
+          }
+        ],
+        "verdicts": [
+          {
+            "claim_id": "t2_c1",
+            "node_id": "storage_overhead",
+            "verdict": "supported",
+            "ref_ids": [
+              "db_ref_02"
+            ],
+            "user_quote": "Indexes take extra disk space",
+            "canonical_text": "Indexes take extra disk space",
+            "rationale": "Reference db_ref_02 explicitly states that each index occupies additional disk space.",
+            "covered_points": [
+              "Each index takes additional disk space"
+            ],
+            "missing_points": [
+              "Indexes compete for RAM in the buffer pool/cache"
+            ],
+            "contradicts_claim_id": null,
+            "contradicts_quote": null
+          },
+          {
+            "claim_id": "t2_c2",
+            "node_id": "write_tradeoff",
+            "verdict": "supported",
+            "ref_ids": [
+              "db_ref_03"
+            ],
+            "user_quote": "every INSERT or UPDATE on an indexed column also updates the index",
+            "canonical_text": "Every INSERT or UPDATE on an indexed column also updates the index.",
+            "rationale": "Reference db_ref_03 states that every INSERT, UPDATE (when modifying an indexed column), and DELETE must update every affected index structure.",
+            "covered_points": [
+              "INSERT, UPDATE (on indexed columns), and DELETE must also update each index"
+            ],
+            "missing_points": [
+              "Causes extra I/O and tree maintenance/rebalancing, slowing write-heavy workloads"
+            ],
+            "contradicts_claim_id": null,
+            "contradicts_quote": null
+          },
+          {
+            "claim_id": "t2_c3",
+            "node_id": "write_tradeoff",
+            "verdict": "supported",
+            "ref_ids": [
+              "db_ref_03"
+            ],
+            "user_quote": "which slows writes down",
+            "canonical_text": "Updating the index slows writes down.",
+            "rationale": "Reference db_ref_03 states that updating every affected index adds extra I/O, potential B-tree page splits or rebalancing, and lock/maintenance overhead, slowing write-heavy workloads.",
+            "covered_points": [
+              "Causes extra I/O and tree maintenance/rebalancing, slowing write-heavy workloads"
+            ],
+            "missing_points": [],
+            "contradicts_claim_id": null,
+            "contradicts_quote": null
+          }
+        ],
+        "latency_ms": {
+          "extract": 573,
+          "judge": 1151
+        },
+        "created_at": "2026-12-28T16:02:37.555566+00:00"
+      },
+      {
+        "turn_number": 2,
+        "role": "beginner",
+        "text": "How does the database actually update the index step by step when a single row is inserted or changed?",
+        "language": "en",
+        "strategy": "causal_reasoning",
+        "target_node_id": "core_purpose",
+        "extracted_claims": [],
+        "verdicts": [],
+        "latency_ms": {
+          "beginner": 306
+        },
+        "created_at": "2026-12-28T16:02:37.862285+00:00"
+      },
+      {
+        "turn_number": 3,
+        "role": "teacher",
+        "text": "Actually, updates never touch indexes at all so adding ten indexes has zero write cost.",
+        "language": "en",
+        "strategy": null,
+        "target_node_id": null,
+        "extracted_claims": [
+          {
+            "claim_id": "t3_c1",
+            "canonical_text": "Updates to the database never touch indexes.",
+            "original_quote": "updates never touch indexes at all",
+            "target_node_ids": [
+              "write_tradeoff"
+            ],
+            "language_detected": "en"
+          }
+        ],
+        "verdicts": [
+          {
+            "claim_id": "t3_c1",
+            "node_id": "write_tradeoff",
+            "verdict": "contradicted",
+            "ref_ids": [],
+            "user_quote": "updates never touch indexes at all",
+            "canonical_text": "Updates to the database never touch indexes.",
+            "rationale": "The teacher previously claimed in t2_c2 that every INSERT or UPDATE on an indexed column updates the index, which directly conflicts with the new claim that updates never touch indexes.",
+            "covered_points": [],
+            "missing_points": [],
+            "contradicts_claim_id": "t2_c2",
+            "contradicts_quote": "every INSERT or UPDATE on an indexed column also updates the index"
+          }
+        ],
+        "latency_ms": {
+          "extract": 295,
+          "judge": 624
+        },
+        "created_at": "2026-12-28T16:02:38.785216+00:00"
+      },
+      {
+        "turn_number": 3,
+        "role": "beginner",
+        "text": "You earlier said that every INSERT or UPDATE on an indexed column also updates the index, but then you said updates never touch indexes at all. Which of those two ideas is the one I should keep in mind?",
+        "language": "en",
+        "strategy": "contradiction_detection",
+        "target_node_id": "write_tradeoff",
+        "extracted_claims": [],
+        "verdicts": [],
+        "latency_ms": {
+          "beginner": 284
+        },
+        "created_at": "2026-12-28T16:02:39.069899+00:00"
+      },
+      {
+        "turn_number": 4,
+        "role": "teacher",
+        "text": "Boolean columns with only two values are the best candidates for standard B-tree indexes because they always make queries faster.",
+        "language": "en",
+        "strategy": null,
+        "target_node_id": null,
+        "extracted_claims": [
+          {
+            "claim_id": "t4_c1",
+            "canonical_text": "Boolean columns with only two values are the best candidates for standard B-tree indexes.",
+            "original_quote": "Boolean columns with only two values are the best candidates for standard B-tree indexes",
+            "target_node_ids": [
+              "selectivity_cardinality"
+            ],
+            "language_detected": "en"
+          }
+        ],
+        "verdicts": [
+          {
+            "claim_id": "t4_c1",
+            "node_id": "selectivity_cardinality",
+            "verdict": "misconception",
+            "ref_ids": [
+              "db_ref_05"
+            ],
+            "user_quote": "Boolean columns with only two values are the best candidates for standard B-tree indexes.",
+            "canonical_text": "Boolean columns with only two values are the best candidates for standard B-tree indexes.",
+            "rationale": "db_ref_05 states that low-cardinality columns like booleans are not the best candidates; index planners often choose a sequential scan instead.",
+            "covered_points": [],
+            "missing_points": [
+              "High-cardinality/selective columns benefit most",
+              "Low-cardinality columns returning many rows may make the query planner skip the index and do a table scan"
+            ],
+            "contradicts_claim_id": null,
+            "contradicts_quote": null
+          }
+        ],
+        "latency_ms": {
+          "extract": 283,
+          "judge": 658
+        },
+        "created_at": "2026-12-28T16:02:40.014991+00:00"
+      },
+      {
+        "turn_number": 4,
+        "role": "beginner",
+        "text": "If updates never touch indexes at all, how does adding ten indexes end up slowing down writes?",
+        "language": "en",
+        "strategy": "contradiction_detection",
+        "target_node_id": "write_tradeoff",
+        "extracted_claims": [],
+        "verdicts": [],
+        "latency_ms": {
+          "beginner": 334
+        },
+        "created_at": "2026-12-28T16:02:40.349685+00:00"
+      }
+    ],
+    "created_at": "2026-12-28T16:02:34.503019+00:00",
+    "updated_at": "2026-12-28T16:02:34.503038+00:00"
+  },
+  "topic": {
+    "topic_id": "database_indexing",
+    "title": "Database Indexing",
+    "description": "How relational database indexes speed up reads, how B-tree structures work, and the storage, write, and selectivity trade-offs involved.",
+    "default_language": "en",
+    "stt_keyterms": [
+      "database index",
+      "B-tree",
+      "full table scan",
+      "write amplification",
+      "selectivity",
+      "cardinality",
+      "composite index",
+      "leftmost prefix",
+      "covering index",
+      "hash index",
+      "INSERT",
+      "UPDATE",
+      "DELETE",
+      "WHERE clause",
+      "query planner"
+    ],
+    "references": [
+      {
+        "ref_id": "db_ref_01",
+        "title": "Purpose of Indexes vs. Full Table Scan",
+        "text": "A database index is an auxiliary data structure that maps column values (keys) to row locations (pointers or primary keys). Without a suitable index, the database often performs a full table scan, reading every row in the table to find matches.",
+        "source": "Curated Reference — Relational Indexing Fundamentals"
+      },
+      {
+        "ref_id": "db_ref_02",
+        "title": "Storage Overhead of Indexes",
+        "text": "Each index occupies additional disk space and competes for space in the database's memory buffer pool/cache. Adding indexes on many columns increases storage footprint and can lower buffer-pool hit rates for table pages.",
+        "source": "Curated Reference — Relational Indexing Fundamentals"
+      },
+      {
+        "ref_id": "db_ref_03",
+        "title": "Write Overhead (INSERT / UPDATE / DELETE)",
+        "text": "Every INSERT, UPDATE (when modifying an indexed column), and DELETE must update not only the base table but also every affected index structure. This adds extra I/O, potential B-tree page splits or rebalancing, and lock/maintenance overhead, slowing write-heavy workloads.",
+        "source": "Curated Reference — Relational Indexing Fundamentals"
+      },
+      {
+        "ref_id": "db_ref_04",
+        "title": "B-Tree Lookup & Range Queries",
+        "text": "Most relational databases default to B-tree (or B+tree) indexes. A balanced B-tree keeps keys sorted, allowing equality lookups and range queries (e.g., <, >, BETWEEN, ORDER BY) in O(log n) tree traversal time rather than O(n) scanning.",
+        "source": "Curated Reference — Data Structures for Storage"
+      },
+      {
+        "ref_id": "db_ref_05",
+        "title": "Selectivity & Low-Cardinality Columns",
+        "text": "Selectivity measures how many distinct values a column has relative to total rows. High-cardinality columns (like email or order_id) benefit strongly from indexing. On low-cardinality columns (like a boolean or 3-value status), an index may still return a large fraction of the table, causing random I/O; query planners often choose a sequential scan instead.",
+        "source": "Curated Reference — Query Optimization"
+      },
+      {
+        "ref_id": "db_ref_06",
+        "title": "Composite Indexes & Leftmost Prefix Rule",
+        "text": "A composite index on (a, b) sorts entries first by a, then by b. Under the leftmost prefix rule, it efficiently accelerates queries filtering on (a) or (a, b), but generally cannot directly accelerate a lookup filtering only on (b).",
+        "source": "Curated Reference — Query Optimization"
+      },
+      {
+        "ref_id": "db_ref_07",
+        "title": "Index Types & Cross-Database Transfer",
+        "text": "Different engines and workloads use different index types: B-trees support range and equality queries; hash indexes excel at equality lookups but cannot efficiently serve range scans. Document and NoSQL databases (such as MongoDB) use the same core indexing trade-offs (faster reads vs. storage and write overhead), while columnar/analytical stores often rely on zone maps or inverted/bitmap indexes.",
+        "source": "Curated Reference — Cross-Engine Indexing"
+      }
+    ],
+    "concepts": [
+      {
+        "node_id": "core_purpose",
+        "label": "Core Purpose of an Index",
+        "short_description": "Auxiliary lookup structure that avoids scanning every row for targeted reads.",
+        "prerequisites": [],
+        "expected_points": [
+          "Maps indexed column keys to row locations/pointers",
+          "Avoids full table scans for selective queries"
+        ],
+        "common_misconceptions": [
+          "An index physically duplicates the entire table on every query",
+          "Indexes magically speed up queries that must return all rows"
+        ],
+        "ref_ids": [
+          "db_ref_01"
+        ],
+        "priority": 5,
+        "preferred_strategies": [
+          "clarification"
+        ],
+        "probe_focus_hint": "Ask clearly what an index actually stores or how it helps avoid reading the whole table."
+      },
+      {
+        "node_id": "btree_mechanism",
+        "label": "Sorted Structure & Lookup Speed",
+        "short_description": "How B-trees keep keys sorted to enable logarithmic and range lookups.",
+        "prerequisites": [
+          "core_purpose"
+        ],
+        "expected_points": [
+          "Keys are stored in a balanced sorted tree (B-tree / B+tree)",
+          "Lookup narrows the search space in O(log n) steps",
+          "Supports range queries and sorting (ORDER BY) efficiently"
+        ],
+        "common_misconceptions": [
+          "Indexes give O(1) lookup for range queries",
+          "Indexes only help exact equality (=) matches"
+        ],
+        "ref_ids": [
+          "db_ref_04"
+        ],
+        "priority": 4,
+        "preferred_strategies": [
+          "causal_reasoning",
+          "clarification"
+        ],
+        "probe_focus_hint": "Ask why an index finds matching records faster than scanning, without naming B-tree or O(log n)."
+      },
+      {
+        "node_id": "storage_overhead",
+        "label": "Storage & Memory Overhead",
+        "short_description": "Indexes consume extra disk space and memory buffer pool capacity.",
+        "prerequisites": [
+          "core_purpose"
+        ],
+        "expected_points": [
+          "Each index takes additional disk space",
+          "Indexes compete for RAM in the buffer pool/cache"
+        ],
+        "common_misconceptions": [
+          "Indexes are free because they only store tiny pointers"
+        ],
+        "ref_ids": [
+          "db_ref_02"
+        ],
+        "priority": 4,
+        "preferred_strategies": [
+          "counterexample",
+          "clarification"
+        ],
+        "probe_focus_hint": "Ask why we don't simply put an index on every column in a table."
+      },
+      {
+        "node_id": "write_tradeoff",
+        "label": "Write-Performance Trade-Off",
+        "short_description": "Inserts, updates, and deletes must maintain every affected index.",
+        "prerequisites": [
+          "core_purpose"
+        ],
+        "expected_points": [
+          "INSERT, UPDATE (on indexed columns), and DELETE must also update each index",
+          "Causes extra I/O and tree maintenance/rebalancing, slowing write-heavy workloads"
+        ],
+        "common_misconceptions": [
+          "Indexes only affect disk usage and never slow down writes",
+          "Updates never touch indexes"
+        ],
+        "ref_ids": [
+          "db_ref_03"
+        ],
+        "priority": 5,
+        "preferred_strategies": [
+          "counterexample",
+          "causal_reasoning"
+        ],
+        "probe_focus_hint": "Ask what happens to indexes when new records are inserted, updated, or deleted, apart from storage."
+      },
+      {
+        "node_id": "selectivity_cardinality",
+        "label": "Selectivity & Cardinality",
+        "short_description": "When an index fails to beat a sequential scan on low-cardinality data.",
+        "prerequisites": [
+          "core_purpose",
+          "btree_mechanism"
+        ],
+        "expected_points": [
+          "High-cardinality/selective columns benefit most",
+          "Low-cardinality columns returning many rows may make the query planner skip the index and do a table scan"
+        ],
+        "common_misconceptions": [
+          "Adding an index always guarantees the database will use it and be faster",
+          "Low-cardinality columns like booleans are the best candidates for standard B-tree indexes"
+        ],
+        "ref_ids": [
+          "db_ref_05"
+        ],
+        "priority": 3,
+        "preferred_strategies": [
+          "counterexample",
+          "practical_application"
+        ],
+        "probe_focus_hint": "Ask whether an index still helps on a column with only a few distinct values, such as order status."
+      },
+      {
+        "node_id": "composite_ordering",
+        "label": "Composite Indexes & Column Order",
+        "short_description": "Multi-column index ordering and the leftmost prefix rule.",
+        "prerequisites": [
+          "btree_mechanism",
+          "selectivity_cardinality"
+        ],
+        "expected_points": [
+          "Column order matters in a composite index (a, b)",
+          "Queries filtering by the leading column (a) or (a, b) use it well; filtering only by (b) generally does not"
+        ],
+        "common_misconceptions": [
+          "A composite index on (a, b) speeds up queries on (b) alone just as well as (a) alone"
+        ],
+        "ref_ids": [
+          "db_ref_06"
+        ],
+        "priority": 3,
+        "preferred_strategies": [
+          "practical_application",
+          "counterexample"
+        ],
+        "probe_focus_hint": "Ask which column(s) and in what order should be indexed for a concrete multi-column query."
+      },
+      {
+        "node_id": "cross_engine_transfer",
+        "label": "Index Types & Cross-Database Transfer",
+        "short_description": "How indexing trade-offs carry over to hash indexes, NoSQL, and analytical engines.",
+        "prerequisites": [
+          "write_tradeoff",
+          "btree_mechanism"
+        ],
+        "expected_points": [
+          "Same core trade-off (faster reads vs. storage and write cost) applies across relational and NoSQL databases",
+          "Different structures (e.g., hash indexes vs. B-trees) suit different query patterns such as equality vs. ranges"
+        ],
+        "common_misconceptions": [
+          "NoSQL databases do not have indexing write or storage trade-offs",
+          "Hash indexes are better than B-trees for range queries"
+        ],
+        "ref_ids": [
+          "db_ref_07"
+        ],
+        "priority": 2,
+        "preferred_strategies": [
+          "knowledge_transfer"
+        ],
+        "probe_focus_hint": "Ask whether the same indexing idea and trade-offs would apply in another kind of database or workload."
+      }
+    ],
+    "max_turns": 8,
+    "max_probes_per_node": 2,
+    "application_scenario": "An orders table has 10 million rows with columns (order_id, customer_id, status, created_at). Status only has 3 values (pending, paid, cancelled), and your team runs frequent queries filtering by customer_id and sorting by created_at."
+  },
+  "report": {
+    "session_id": "b93082723844",
+    "topic_id": "database_indexing",
+    "topic_title": "Database Indexing",
+    "language": "en",
+    "overview": "The learner established no supported nodes, leaving three topics entirely unexplored and two only partially covered. One misconception was recorded regarding low-cardinality columns being optimal for B-tree indexes, and an unresolved contradiction remains between the claims that every INSERT or UPDATE on an indexed column updates the index versus that updates never touch indexes at all.",
+    "strengths": [],
+    "partial_or_gaps": [
+      {
+        "node_id": "core_purpose",
+        "label": "Core Purpose of an Index",
+        "verdict": "partial",
+        "summary": "The reference states that a database index maps column values to row locations and that without it the database often performs a full table scan, implying the index avoids such scans. Missing: Maps indexed column keys to row locations/pointers.",
+        "user_quotes": [
+          "An index helps a database retrieve records faster without scanning the entire table."
+        ],
+        "ref_ids": [
+          "db_ref_01"
+        ],
+        "recommended_action": "Revisit 'Core Purpose of an Index' (refs: db_ref_01)."
+      },
+      {
+        "node_id": "btree_mechanism",
+        "label": "Sorted Structure & Lookup Speed",
+        "verdict": "partial",
+        "summary": "Not covered during this session. Missing: Keys are stored in a balanced sorted tree (B-tree / B+tree), Lookup narrows the search space in O(log n) steps.",
+        "user_quotes": [],
+        "ref_ids": [
+          "db_ref_04"
+        ],
+        "recommended_action": "Revisit 'Sorted Structure & Lookup Speed' (refs: db_ref_04)."
+      },
+      {
+        "node_id": "storage_overhead",
+        "label": "Storage & Memory Overhead",
+        "verdict": "partial",
+        "summary": "Reference db_ref_02 explicitly states that each index occupies additional disk space. Missing: Indexes compete for RAM in the buffer pool/cache.",
+        "user_quotes": [
+          "Indexes take extra disk space"
+        ],
+        "ref_ids": [
+          "db_ref_02"
+        ],
+        "recommended_action": "Revisit 'Storage & Memory Overhead' (refs: db_ref_02)."
+      },
+      {
+        "node_id": "composite_ordering",
+        "label": "Composite Indexes & Column Order",
+        "verdict": "partial",
+        "summary": "Not covered during this session. Missing: Column order matters in a composite index (a, b), Queries filtering by the leading column (a) or (a, b) use it well; filtering only by (b) generally does not.",
+        "user_quotes": [],
+        "ref_ids": [
+          "db_ref_06"
+        ],
+        "recommended_action": "Revisit 'Composite Indexes & Column Order' (refs: db_ref_06)."
+      },
+      {
+        "node_id": "cross_engine_transfer",
+        "label": "Index Types & Cross-Database Transfer",
+        "verdict": "partial",
+        "summary": "Not covered during this session. Missing: Same core trade-off (faster reads vs. storage and write cost) applies across relational and NoSQL databases, Different structures (e.g., hash indexes vs. B-trees) suit different query patterns such as equality vs. ranges.",
+        "user_quotes": [],
+        "ref_ids": [
+          "db_ref_07"
+        ],
+        "recommended_action": "Revisit 'Index Types & Cross-Database Transfer' (refs: db_ref_07)."
+      }
+    ],
+    "misconceptions": [
+      {
+        "node_id": "selectivity_cardinality",
+        "label": "Selectivity & Cardinality",
+        "verdict": "misconception",
+        "summary": "db_ref_05 states that low-cardinality columns like booleans are not the best candidates; index planners often choose a sequential scan instead.",
+        "user_quotes": [
+          "Boolean columns with only two values are the best candidates for standard B-tree indexes."
+        ],
+        "ref_ids": [
+          "db_ref_05"
+        ],
+        "recommended_action": "Review db_ref_05 and re-explain 'Selectivity & Cardinality'."
+      }
+    ],
+    "contradictions": [
+      {
+        "contradiction_id": "contra_1",
+        "node_id": "write_tradeoff",
+        "turn_a": 2,
+        "quote_a": "every INSERT or UPDATE on an indexed column also updates the index",
+        "turn_b": 3,
+        "quote_b": "updates never touch indexes at all",
+        "explanation": "The teacher previously claimed in t2_c2 that every INSERT or UPDATE on an indexed column updates the index, which directly conflicts with the new claim that updates never touch indexes.",
+        "resolved": false
+      }
+    ],
+    "uncertain_claims": [],
+    "recommended_revision": [
+      "Clarify the core mapping definition of an index by removing the implication that an index only avoids full table scans, and explicitly state that indexed column keys map to row locations or pointers.",
+      "Address the misconception about Boolean columns by correcting the claim that they are the best candidates for standard B-tree indexes, noting instead that index planners often choose a sequential scan for low-cardinality columns.",
+      "Resolve the unresolved contradiction by determining whether INSERT or UPDATE operations on indexed columns do or do not update the corresponding index.",
+      "Cover missing structural and relational details: the balanced sorted tree (B-tree/B+tree) structure and O(log n) lookup narrowing, storage and memory overhead in the buffer pool or cache, composite index column order implications, and cross-database index type trade-offs such as hash indexes versus B-trees."
+    ],
+    "coverage_summary": {
+      "total": 7,
+      "unexplored": 3,
+      "partial": 2,
+      "supported": 0,
+      "misconception": 1,
+      "contradicted": 1,
+      "uncertain": 0
+    },
+    "evidence_trail": [
+      {
+        "turn_number": 1,
+        "claim_id": "t1_c1",
+        "node_id": "core_purpose",
+        "verdict": "supported",
+        "user_quote": "An index helps a database retrieve records faster without scanning the entire table.",
+        "canonical_text": "An index helps a database retrieve records faster without scanning the entire table.",
+        "ref_ids": [
+          "db_ref_01"
+        ],
+        "rationale": "The reference states that a database index maps column values to row locations and that without it the database often performs a full table scan, implying the index avoids such scans.",
+        "contradicts_quote": null
+      },
+      {
+        "turn_number": 2,
+        "claim_id": "t2_c1",
+        "node_id": "storage_overhead",
+        "verdict": "supported",
+        "user_quote": "Indexes take extra disk space",
+        "canonical_text": "Indexes take extra disk space",
+        "ref_ids": [
+          "db_ref_02"
+        ],
+        "rationale": "Reference db_ref_02 explicitly states that each index occupies additional disk space.",
+        "contradicts_quote": null
+      },
+      {
+        "turn_number": 2,
+        "claim_id": "t2_c2",
+        "node_id": "write_tradeoff",
+        "verdict": "supported",
+        "user_quote": "every INSERT or UPDATE on an indexed column also updates the index",
+        "canonical_text": "Every INSERT or UPDATE on an indexed column also updates the index.",
+        "ref_ids": [
+          "db_ref_03"
+        ],
+        "rationale": "Reference db_ref_03 states that every INSERT, UPDATE (when modifying an indexed column), and DELETE must update every affected index structure.",
+        "contradicts_quote": null
+      },
+      {
+        "turn_number": 2,
+        "claim_id": "t2_c3",
+        "node_id": "write_tradeoff",
+        "verdict": "supported",
+        "user_quote": "which slows writes down",
+        "canonical_text": "Updating the index slows writes down.",
+        "ref_ids": [
+          "db_ref_03"
+        ],
+        "rationale": "Reference db_ref_03 states that updating every affected index adds extra I/O, potential B-tree page splits or rebalancing, and lock/maintenance overhead, slowing write-heavy workloads.",
+        "contradicts_quote": null
+      },
+      {
+        "turn_number": 3,
+        "claim_id": "t3_c1",
+        "node_id": "write_tradeoff",
+        "verdict": "contradicted",
+        "user_quote": "updates never touch indexes at all",
+        "canonical_text": "Updates to the database never touch indexes.",
+        "ref_ids": [],
+        "rationale": "The teacher previously claimed in t2_c2 that every INSERT or UPDATE on an indexed column updates the index, which directly conflicts with the new claim that updates never touch indexes.",
+        "contradicts_quote": "every INSERT or UPDATE on an indexed column also updates the index"
+      },
+      {
+        "turn_number": 4,
+        "claim_id": "t4_c1",
+        "node_id": "selectivity_cardinality",
+        "verdict": "misconception",
+        "user_quote": "Boolean columns with only two values are the best candidates for standard B-tree indexes.",
+        "canonical_text": "Boolean columns with only two values are the best candidates for standard B-tree indexes.",
+        "ref_ids": [
+          "db_ref_05"
+        ],
+        "rationale": "db_ref_05 states that low-cardinality columns like booleans are not the best candidates; index planners often choose a sequential scan instead.",
+        "contradicts_quote": null
+      }
+    ],
+    "generated_at": "2026-12-28T16:02:44.940221+00:00"
+  },
+  "last_plan": {
+    "should_end": false,
+    "end_reason": null,
+    "target_node_id": "write_tradeoff",
+    "target_node_label": "Write-Performance Trade-Off",
+    "strategy": "contradiction_detection",
+    "focus_hint": "Gently point out that two earlier remarks seemed to conflict and ask the teacher to clarify which one holds.",
+    "contradiction_to_probe": {
+      "contradiction_id": "contra_1",
+      "node_id": "write_tradeoff",
+      "turn_a": 2,
+      "quote_a": "every INSERT or UPDATE on an indexed column also updates the index",
+      "turn_b": 3,
+      "quote_b": "updates never touch indexes at all",
+      "explanation": "The teacher previously claimed in t2_c2 that every INSERT or UPDATE on an indexed column updates the index, which directly conflicts with the new claim that updates never touch indexes.",
+      "resolved": false
+    },
+    "reason": "Unresolved contradiction detected on 'Write-Performance Trade-Off'."
+  },
+  "last_latency_ms": {
+    "extract": 283,
+    "judge": 658,
+    "beginner": 334,
+    "total": 1279
+  }
+}

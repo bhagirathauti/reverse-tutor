@@ -1,0 +1,90 @@
+[
+  {
+    "script_id": "db_en_misc_contra",
+    "topic_id": "database_indexing",
+    "language": "en",
+    "equiv_group": "db_core_misc",
+    "description": "Accurate core purpose + storage overhead, misconception that updates never touch indexes, misconception that low-cardinality booleans are ideal B-tree indexes.",
+    "teacher_turns": [
+      "An index helps a database retrieve records faster without scanning the entire table.",
+      "Indexes consume additional disk space, and updates or inserts never touch indexes at all.",
+      "Also, boolean columns with only two values are the best candidates for standard B-tree indexes because they always guarantee faster queries."
+    ],
+    "expected_supported_nodes": ["core_purpose", "storage_overhead"],
+    "expected_misconception_nodes": ["write_tradeoff", "selectivity_cardinality"],
+    "expected_contradiction": false
+  },
+  {
+    "script_id": "db_hi_codemix_equiv",
+    "topic_id": "database_indexing",
+    "language": "hi",
+    "equiv_group": "db_core_misc",
+    "description": "Hinglish code-mixed equivalent of db_en_misc_contra.",
+    "teacher_turns": [
+      "Database index records ko fast retrieve karta hai bina pura table scan kiye.",
+      "Index extra disk space leta hai, lekin INSERT aur UPDATE kabhi indexes ko touch nahi karte.",
+      "Boolean columns jinmein sirf do values hoti hain wo standard B-tree index ke liye best hote hain aur query hamesha fast hoti hai."
+    ],
+    "expected_supported_nodes": ["core_purpose", "storage_overhead"],
+    "expected_misconception_nodes": ["write_tradeoff", "selectivity_cardinality"],
+    "expected_contradiction": false
+  },
+  {
+    "script_id": "db_mr_codemix_equiv",
+    "topic_id": "database_indexing",
+    "language": "mr",
+    "equiv_group": "db_core_misc",
+    "description": "Marathi-English code-mixed equivalent of db_en_misc_contra.",
+    "teacher_turns": [
+      "Database index mule purna table scan na karta records fast shodhta yetat.",
+      "Index la extra disk space lagto, pan INSERT kinva UPDATE kadhich indexes la touch karat nahit.",
+      "Boolean columns madhe fakt don values astat pan te standard B-tree index sathi best astat ani query nehmich fast hote."
+    ],
+    "expected_supported_nodes": ["core_purpose", "storage_overhead"],
+    "expected_misconception_nodes": ["write_tradeoff", "selectivity_cardinality"],
+    "expected_contradiction": false
+  },
+  {
+    "script_id": "db_en_contradiction",
+    "topic_id": "database_indexing",
+    "language": "en",
+    "equiv_group": null,
+    "description": "Internal contradiction on write_tradeoff across turns.",
+    "teacher_turns": [
+      "Every INSERT and UPDATE on an indexed column must also update the index, which slows down write-heavy workloads.",
+      "Actually, adding ten indexes to a write-heavy table has zero effect on INSERT or UPDATE speed because indexes are only read during SELECT queries."
+    ],
+    "expected_supported_nodes": ["write_tradeoff"],
+    "expected_misconception_nodes": ["write_tradeoff"],
+    "expected_contradiction": true
+  },
+  {
+    "script_id": "hc_en_misconceptions",
+    "topic_id": "http_caching",
+    "language": "en",
+    "equiv_group": null,
+    "description": "Accurate purpose + classic no-cache and CDN privacy misconceptions.",
+    "teacher_turns": [
+      "HTTP caching stores responses in browsers or CDNs so repeat requests avoid hitting the origin server.",
+      "Cache-Control: no-cache means the browser is never allowed to store the response on disk at all.",
+      "It is totally safe to cache an authenticated user's cart API on a shared CDN as long as max-age is short."
+    ],
+    "expected_supported_nodes": ["caching_purpose"],
+    "expected_misconception_nodes": ["no_cache_vs_no_store", "shared_vs_private"],
+    "expected_contradiction": false
+  },
+  {
+    "script_id": "hc_en_partial_etag",
+    "topic_id": "http_caching",
+    "language": "en",
+    "equiv_group": null,
+    "description": "Accurate purpose & max-age plus ETag misconception (full body always resent).",
+    "teacher_turns": [
+      "HTTP caching reuses stored responses to cut latency and origin load, and max-age tells caches how long a response stays fresh.",
+      "Once a cached file expires, the server must always re-send the entire file body even if nothing changed on the server."
+    ],
+    "expected_supported_nodes": ["caching_purpose", "freshness_max_age"],
+    "expected_misconception_nodes": ["revalidation_etag"],
+    "expected_contradiction": false
+  }
+]
